@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Room Dashboard - IOCL Safety</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e1a;
+            color: #e0e0e0;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1565c0 0%, #ff6f00 100%);
+            color: white;
+            padding: 15px 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-icon {
+            font-size: 36px;
+        }
+
+        .header-text h1 {
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .header-text p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            background: #4caf50;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .btn-logout {
+            background: white;
+            color: #1565c0;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .status-item {
+            background: linear-gradient(135deg, #1a2332 0%, #253447 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #2a3f5f;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .status-item:hover {
+            border-color: #1565c0;
+            transform: translateY(-3px);
+        }
+
+        .status-info h3 {
+            font-size: 12px;
+            color: #8a9eb8;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .status-icon {
+            font-size: 36px;
+            opacity: 0.4;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2.5fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Camera Wall */
+        .camera-wall {
+            background: #1a2332;
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #2a3f5f;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #2a3f5f;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-control {
+            background: #2a3f5f;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-control:hover {
+            background: #1565c0;
+        }
+
+        .btn-control.active {
+            background: #ff6f00;
+        }
+
+        .camera-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .camera-feed {
+            background: #0a0e1a;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 16/9;
+            border: 2px solid #2a3f5f;
+            transition: all 0.3s ease;
+        }
+
+        .camera-feed:hover {
+            border-color: #1565c0;
+            transform: scale(1.02);
+        }
+
+        .camera-feed.alert {
+            border-color: #f44336;
+            box-shadow: 0 0 20px rgba(244, 67, 54, 0.3);
+        }
+
+        .camera-placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f1419 0%, #1a2332 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #2a3f5f;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9));
+            padding: 12px;
+            color: white;
+        }
+
+        .camera-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .camera-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+        }
+
+        .camera-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #4caf50;
+            border-radius: 50%;
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .alert-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #f44336;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            animation: flash 1s ease-in-out infinite;
+        }
+
+        @keyframes flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Alerts Panel */
+        .alerts-panel {
+            background: #1a2332;
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #2a3f5f;
+        }
+
+        .alert-filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .filter-btn {
+            flex: 1;
+            padding: 8px;
+            background: #2a3f5f;
+            border: none;
+            border-radius: 8px;
+            color: #8a9eb8;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            background: #3a4f6f;
+        }
+
+        .filter-btn.active {
+            background: #1565c0;
+            color: white;
+        }
+
+        .alerts-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .alert-card {
+            background: #253447;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 4px solid #ff6f00;
+            transition: all 0.3s ease;
+        }
+
+        .alert-card:hover {
+            transform: translateX(5px);
+        }
+
+        .alert-card.high {
+            border-left-color: #f44336;
+        }
+
+        .alert-card.medium {
+            border-left-color: #ff9800;
+        }
+
+        .alert-card.low {
+            border-left-color: #4caf50;
+        }
+
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .alert-type {
+            font-weight: 700;
+            font-size: 14px;
+            color: #fff;
+        }
+
+        .alert-time {
+            font-size: 11px;
+            color: #8a9eb8;
+        }
+
+        .alert-location {
+            font-size: 12px;
+            color: #8a9eb8;
+            margin-bottom: 8px;
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-acknowledge {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-dismiss {
+            background: #2a3f5f;
+            color: #8a9eb8;
+        }
+
+        .btn-action:hover {
+            transform: scale(1.05);
+        }
+
+        /* Real-time Monitoring */
+        .monitoring-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .monitoring-panel {
+            background: #1a2332;
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #2a3f5f;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .metric-card {
+            background: #253447;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #8a9eb8;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .metric-value.warning {
+            color: #ff9800;
+        }
+
+        .metric-value.danger {
+            color: #f44336;
+        }
+
+        .metric-value.success {
+            color: #4caf50;
+        }
+
+        /* Zone Map */
+        .zone-map {
+            background: #0a0e1a;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .zone-marker {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #4caf50;
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.6);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .zone-marker:hover {
+            transform: scale(1.5);
+        }
+
+        .zone-marker.alert {
+            background: #f44336;
+            box-shadow: 0 0 20px rgba(244, 67, 54, 0.6);
+            animation: pulse-marker 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse-marker {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a2332;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2a3f5f;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1565c0;
+        }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .camera-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .monitoring-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .camera-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .status-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="header-left">
+                <div class="header-icon">🎛️</div>
+                <div class="header-text">
+                    <h1>Control Room Dashboard</h1>
+                    <p>Real-time facility monitoring & emergency response</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="live-indicator">
+                    <div class="live-dot"></div>
+                    <span>LIVE</span>
+                </div>
+                <button class="btn-logout" onclick="logout()">🚪 Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-info">
+                    <h3>Total Cameras</h3>
+                    <div class="status-value">18</div>
+                </div>
+                <div class="status-icon">📹</div>
+            </div>
+
+            <div class="status-item">
+                <div class="status-info">
+                    <h3>Active Alerts</h3>
+                    <div class="status-value" style="color: #ff6f00;">8</div>
+                </div>
+                <div class="status-icon">⚠️</div>
+            </div>
+
+            <div class="status-item">
+                <div class="status-info">
+                    <h3>PPE Compliance</h3>
+                    <div class="status-value" style="color: #4caf50;">93%</div>
+                </div>
+                <div class="status-icon">🛡️</div>
+            </div>
+
+            <div class="status-item">
+                <div class="status-info">
+                    <h3>Personnel</h3>
+                    <div class="status-value">156</div>
+                </div>
+                <div class="status-icon">👷</div>
+            </div>
+
+            <div class="status-item">
+                <div class="status-info">
+                    <h3>Temperature</h3>
+                    <div class="status-value" style="color: #4caf50;">28°C</div>
+                </div>
+                <div class="status-icon">🌡️</div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Camera Wall -->
+            <div class="camera-wall">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>📹</span>
+                        <span>Live Camera Feeds</span>
+                    </div>
+                    <div class="camera-controls">
+                        <button class="btn-control active">All Zones</button>
+                        <button class="btn-control">Zone A</button>
+                        <button class="btn-control">Zone B</button>
+                        <button class="btn-control">Alerts Only</button>
+                    </div>
+                </div>
+                <div class="camera-grid" id="cameraGrid">
+                    <!-- Cameras loaded by JS -->
+                </div>
+            </div>
+
+            <!-- Alerts Panel -->
+            <div class="alerts-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>⚠️</span>
+                        <span>Active Alerts</span>
+                    </div>
+                </div>
+                <div class="alert-filters">
+                    <button class="filter-btn active">All</button>
+                    <button class="filter-btn">High</button>
+                    <button class="filter-btn">Medium</button>
+                    <button class="filter-btn">Low</button>
+                </div>
+                <div class="alerts-list" id="alertsList">
+                    <!-- Alerts loaded by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-time Monitoring -->
+        <div class="monitoring-grid">
+            <div class="monitoring-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>📊</span>
+                        <span>Real-Time Metrics</span>
+                    </div>
+                </div>
+                <div class="metric-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Gas Levels</div>
+                        <div class="metric-value success">Normal</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Pressure</div>
+                        <div class="metric-value success">5.2 PSI</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Humidity</div>
+                        <div class="metric-value">62%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Air Quality</div>
+                        <div class="metric-value success">Good</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="monitoring-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>🗺️</span>
+                        <span>Facility Zone Map</span>
+                    </div>
+                </div>
+                <div class="zone-map">
+                    <div style="color: #2a3f5f; font-size: 64px;">🏭</div>
+                    <div class="zone-marker" style="top: 30%; left: 25%;"></div>
+                    <div class="zone-marker alert" style="top: 50%; left: 60%;"></div>
+                    <div class="zone-marker" style="top: 70%; left: 35%;"></div>
+                    <div class="zone-marker alert" style="top: 40%; left: 75%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        if (sessionStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = 'auth.html';
+        }
+
+        // Mock camera data
+        const cameras = [
+            { id: 1, name: 'Gate A - Entry', zone: 'A', status: 'active', alerts: 0 },
+            { id: 2, name: 'Storage Tank 1', zone: 'B', status: 'active', alerts: 2 },
+            { id: 3, name: 'Loading Bay', zone: 'C', status: 'active', alerts: 0 },
+            { id: 4, name: 'Refinery Section', zone: 'A', status: 'active', alerts: 1 },
+            { id: 5, name: 'Pipeline Monitor', zone: 'D', status: 'active', alerts: 0 },
+            { id: 6, name: 'Admin Block', zone: 'D', status: 'active', alerts: 0 },
+            { id: 7, name: 'Storage Tank 2', zone: 'B', status: 'active', alerts: 3 },
+            { id: 8, name: 'Safety Zone C', zone: 'C', status: 'active', alerts: 0 },
+            { id: 9, name: 'Control Room', zone: 'D', status: 'active', alerts: 0 }
+        ];
+
+        // Mock alerts data
+        const alerts = [
+            { id: 1, type: 'PPE Violation', location: 'Zone B - Storage', time: '10:45 AM', severity: 'medium' },
+            { id: 2, type: 'Gas Leak Detected', location: 'Pipeline Section 3', time: '10:42 AM', severity: 'high' },
+            { id: 3, type: 'Unauthorized Entry', location: 'Restricted Area 5', time: '10:30 AM', severity: 'high' },
+            { id: 4, type: 'Temperature Alert', location: 'Storage Tank 7', time: '10:15 AM', severity: 'medium' },
+            { id: 5, type: 'Equipment Malfunction', location: 'Zone C Loading', time: '09:50 AM', severity: 'low' },
+            { id: 6, type: 'Pressure Fluctuation', location: 'Pipeline A-12', time: '09:30 AM', severity: 'medium' },
+            { id: 7, type: 'Fire Alarm Test', location: 'Zone A Main', time: '09:00 AM', severity: 'low' },
+            { id: 8, type: 'Safety Drill Active', location: 'All Zones', time: '08:30 AM', severity: 'low' }
+        ];
+
+        // Load cameras
+        function loadCameras() {
+            const grid = document.getElementById('cameraGrid');
+            grid.innerHTML = '';
+            
+            cameras.forEach(camera => {
+                const div = document.createElement('div');
+                div.className = `camera-feed ${camera.alerts > 0 ? 'alert' : ''}`;
+                div.innerHTML = `
+                    <div class="camera-placeholder">📹</div>
+                    ${camera.alerts > 0 ? `<div class="alert-indicator">${camera.alerts} ALERT${camera.alerts > 1 ? 'S' : ''}</div>` : ''}
+                    <div class="camera-overlay">
+                        <div class="camera-name">${camera.name}</div>
+                        <div class="camera-meta">
+                            <div class="camera-status">
+                                <div class="status-dot"></div>
+                                <span>Zone ${camera.zone}</span>
+                            </div>
+                            <span>LIVE</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        // Load alerts
+        function loadAlerts() {
+            const list = document.getElementById('alertsList');
+            list.innerHTML = '';
+            
+            alerts.forEach(alert => {
+                const div = document.createElement('div');
+                div.className = `alert-card ${alert.severity}`;
+                div.innerHTML = `
+                    <div class="alert-header">
+                        <div class="alert-type">${alert.type}</div>
+                        <div class="alert-time">🕐 ${alert.time}</div>
+                    </div>
+                    <div class="alert-location">📍 ${alert.location}</div>
+                    <div class="alert-actions">
+                        <button class="btn-action btn-acknowledge" onclick="acknowledgeAlert(${alert.id})">✓ Acknowledge</button>
+                        <button class="btn-action btn-dismiss" onclick="dismissAlert(${alert.id})">✕ Dismiss</button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        // Acknowledge alert
+        function acknowledgeAlert(id) {
+            alert('Alert #' + id + ' acknowledged');
+        }
+
+        // Dismiss alert
+        function dismissAlert(id) {
+            alert('Alert #' + id + ' dismissed');
+        }
+
+        // Logout
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = 'landing.html';
+        }
+
+        // Initialize
+        window.onload = function() {
+            loadCameras();
+            loadAlerts();
+            
+            // Refresh every 10 seconds
+            setInterval(() => {
+                loadCameras();
+                loadAlerts();
+            }, 10000);
+        };
+    </script>
+</body>
+</html>

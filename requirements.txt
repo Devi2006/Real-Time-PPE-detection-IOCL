@@ -1,0 +1,13 @@
+Flask
+flask-cors
+pymongo
+python-dotenv
+opencv-python
+ultralytics
+torch
+torchvision
+Pillow
+numpy
+pyttsx3
+werkzeug
+bcrypt

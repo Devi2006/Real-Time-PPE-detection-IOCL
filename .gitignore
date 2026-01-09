@@ -1,0 +1,26 @@
+# Python ENV
+venv/
+__pycache__/
+*.pyc
+
+# OS junk
+.DS_Store
+
+# Models / Weights / Binaries
+*.pt
+*.pth
+*.so
+*.dylib
+models/rt_detr/best.pt
+
+# Logs
+logs/*
+!logs/.gitkeep
+
+# DB & secrets
+database/*.db
+instance/config.env
+
+# Cache
+*.log
+*.sqlite3

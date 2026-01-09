@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supervisor Dashboard - IOCL Safety</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1565c0 0%, #ff6f00 100%);
+            color: white;
+            padding: 20px 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-icon {
+            font-size: 36px;
+        }
+
+        .header-text h1 {
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .header-text p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .btn-logout {
+            background: white;
+            color: #1565c0;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        /* Main Container */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .stat-info h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-info .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1565c0;
+        }
+
+        .stat-card:nth-child(2) .stat-number {
+            color: #ff6f00;
+        }
+
+        .stat-card:nth-child(3) .stat-number {
+            color: #4caf50;
+        }
+
+        .stat-card:nth-child(4) .stat-number {
+            color: #f44336;
+        }
+
+        .stat-icon {
+            font-size: 42px;
+            opacity: 0.3;
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1565c0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-view-all {
+            color: #ff6f00;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-view-all:hover {
+            color: #1565c0;
+        }
+
+        /* Camera Grid */
+        .camera-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .camera-feed {
+            background: #1a1a1a;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 16/9;
+        }
+
+        .camera-feed img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            padding: 15px;
+            color: white;
+        }
+
+        .camera-location {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .camera-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            background: #4caf50;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .alert-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #f44336;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 700;
+            animation: blink 1s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Alert List */
+        .alert-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .alert-item {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 4px solid #ff6f00;
+            background: #fff3e0;
+            transition: all 0.3s ease;
+        }
+
+        .alert-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .alert-item.high {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+
+        .alert-item.medium {
+            border-left-color: #ff9800;
+            background: #fff3e0;
+        }
+
+        .alert-item.low {
+            border-left-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+        }
+
+        .alert-type {
+            font-weight: 700;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .alert-time {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .alert-details {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .severity-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .severity-high {
+            background: #f44336;
+            color: white;
+        }
+
+        .severity-medium {
+            background: #ff9800;
+            color: white;
+        }
+
+        .severity-low {
+            background: #4caf50;
+            color: white;
+        }
+
+        /* Voice Alert Panel */
+        .voice-alert-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, textarea:focus {
+            outline: none;
+            border-color: #1565c0;
+            box-shadow: 0 0 0 3px rgba(21,101,192,0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn-broadcast {
+            background: linear-gradient(135deg, #f44336 0%, #e91e63 100%);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-broadcast:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(244,67,54,0.3);
+        }
+
+        /* Voice Alert Records */
+        .voice-records {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .voice-record {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .record-zone {
+            font-weight: 600;
+            color: #1565c0;
+            font-size: 13px;
+        }
+
+        .record-time {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .record-message {
+            font-size: 12px;
+            color: #555;
+            font-style: italic;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1565c0;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0d47a1;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .camera-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="header-left">
+                <div class="header-icon">👨‍💼</div>
+                <div class="header-text">
+                    <h1>Supervisor Dashboard</h1>
+                    <p>Real-time monitoring and safety management</p>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="logout()">
+                <span>🚪</span>
+                <span>Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Active Cameras</h3>
+                    <div class="stat-number">12</div>
+                </div>
+                <div class="stat-icon">📹</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Active Alerts</h3>
+                    <div class="stat-number">6</div>
+                </div>
+                <div class="stat-icon">⚠️</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>PPE Compliance</h3>
+                    <div class="stat-number">93%</div>
+                </div>
+                <div class="stat-icon">🛡️</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Workers On-Site</h3>
+                    <div class="stat-number">156</div>
+                </div>
+                <div class="stat-icon">👷</div>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Camera Feeds -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>📹</span>
+                        <span>Live Camera Feeds</span>
+                    </div>
+                    <a href="#" class="btn-view-all">View All</a>
+                </div>
+                <div class="camera-grid" id="cameraGrid">
+                    <!-- Cameras will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Recent Alerts -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>⚠️</span>
+                        <span>Recent Alerts</span>
+                    </div>
+                </div>
+                <div class="alert-list" id="alertList">
+                    <!-- Alerts will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Voice Alert System -->
+        <div class="content-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>🔊</span>
+                        <span>Voice Alert System</span>
+                    </div>
+                </div>
+                <div class="voice-alert-controls">
+                    <div class="control-group">
+                        <label class="control-label">Select Zone</label>
+                        <select id="alertZone">
+                            <option value="all">All Zones (Facility Wide)</option>
+                            <option value="zone-a">Zone A - Refinery Area</option>
+                            <option value="zone-b">Zone B - Storage Tanks</option>
+                            <option value="zone-c">Zone C - Loading Bay</option>
+                            <option value="zone-d">Zone D - Administration</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label">Alert Message</label>
+                        <textarea id="alertMessage" placeholder="Enter emergency alert message..."></textarea>
+                    </div>
+
+                    <button class="btn-broadcast" onclick="broadcastAlert()">
+                        <span>📢</span>
+                        <span>Broadcast Alert</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Voice Alert Records -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>📝</span>
+                        <span>Alert History</span>
+                    </div>
+                </div>
+                <div class="voice-records" id="voiceRecords">
+                    <!-- Records will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        if (sessionStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = 'auth.html';
+        }
+
+        // Mock camera data
+        const cameras = [
+            { id: 1, location: 'Refinery Gate A', status: 'Active', alerts: 2 },
+            { id: 2, location: 'Storage Tank Zone', status: 'Active', alerts: 0 },
+            { id: 3, location: 'Loading Bay 1', status: 'Active', alerts: 1 },
+            { id: 4, location: 'Control Room Entry', status: 'Active', alerts: 0 }
+        ];
+
+        // Mock alerts data
+        const alerts = [
+            { id: 1, type: 'PPE Violation', location: 'Zone B', time: '10:45 AM', severity: 'medium' },
+            { id: 2, type: 'Gas Leak Detected', location: 'Pipeline 3', time: '09:30 AM', severity: 'high' },
+            { id: 3, type: 'Unauthorized Entry', location: 'Restricted Area', time: '08:15 AM', severity: 'high' },
+            { id: 4, type: 'Equipment Malfunction', location: 'Zone C', time: '07:50 AM', severity: 'low' },
+            { id: 5, type: 'Temperature Alert', location: 'Storage Tank 5', time: '07:20 AM', severity: 'medium' }
+        ];
+
+        // Mock voice alert records
+        const voiceRecords = [
+            { zone: 'All Zones', message: 'Emergency drill scheduled at 2 PM', time: '11:30 AM' },
+            { zone: 'Zone B', message: 'Maintenance work in progress', time: '10:15 AM' },
+            { zone: 'Zone A', message: 'PPE inspection underway', time: '09:00 AM' }
+        ];
+
+        // Load cameras
+        function loadCameras() {
+            const cameraGrid = document.getElementById('cameraGrid');
+            cameraGrid.innerHTML = '';
+            
+            cameras.forEach(camera => {
+                const cameraDiv = document.createElement('div');
+                cameraDiv.className = 'camera-feed';
+                cameraDiv.innerHTML = `
+                    <div style="background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%); width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #666; font-size: 48px;">📹</div>
+                    ${camera.alerts > 0 ? `<div class="alert-badge">${camera.alerts} Alert${camera.alerts > 1 ? 's' : ''}</div>` : ''}
+                    <div class="camera-overlay">
+                        <div class="camera-location">${camera.location}</div>
+                        <div class="camera-status">
+                            <div class="status-indicator"></div>
+                            <span>${camera.status}</span>
+                        </div>
+                    </div>
+                `;
+                cameraGrid.appendChild(cameraDiv);
+            });
+        }
+
+        // Load alerts
+        function loadAlerts() {
+            const alertList = document.getElementById('alertList');
+            alertList.innerHTML = '';
+            
+            alerts.forEach(alert => {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert-item ${alert.severity}`;
+                alertDiv.innerHTML = `
+                    <div class="alert-header">
+                        <div class="alert-type">${alert.type}</div>
+                        <div class="alert-time">🕐 ${alert.time}</div>
+                    </div>
+                    <div class="alert-details">
+                        <span>📍 ${alert.location}</span>
+                        <span class="severity-badge severity-${alert.severity}">${alert.severity.toUpperCase()}</span>
+                    </div>
+                `;
+                alertList.appendChild(alertDiv);
+            });
+        }
+
+        // Load voice records
+        function loadVoiceRecords() {
+            const voiceRecordsDiv = document.getElementById('voiceRecords');
+            voiceRecordsDiv.innerHTML = '';
+            
+            voiceRecords.forEach(record => {
+                const recordDiv = document.createElement('div');
+                recordDiv.className = 'voice-record';
+                recordDiv.innerHTML = `
+                    <div class="record-header">
+                        <div class="record-zone">📍 ${record.zone}</div>
+                        <div class="record-time">🕐 ${record.time}</div>
+                    </div>
+                    <div class="record-message">"${record.message}"</div>
+                `;
+                voiceRecordsDiv.appendChild(recordDiv);
+            });
+        }
+
+        // Broadcast alert
+        function broadcastAlert() {
+            const zone = document.getElementById('alertZone');
+            const message = document.getElementById('alertMessage');
+            
+            if (!message.value.trim()) {
+                alert('Please enter an alert message');
+                return;
+            }
+            
+            const newRecord = {
+                zone: zone.options[zone.selectedIndex].text,
+                message: message.value,
+                time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+            };
+            
+            voiceRecords.unshift(newRecord);
+            loadVoiceRecords();
+            
+            message.value = '';
+            alert('Alert broadcasted successfully to ' + newRecord.zone);
+        }
+
+        // Logout function
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = 'landing.html';
+        }
+
+        // Initialize
+        window.onload = function() {
+            loadCameras();
+            loadAlerts();
+            loadVoiceRecords();
+            
+            // Refresh data every 30 seconds
+            setInterval(() => {
+                loadCameras();
+                loadAlerts();
+            }, 30000);
+        };
+    </script>
+</body>
+</html>

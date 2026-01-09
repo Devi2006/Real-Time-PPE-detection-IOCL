@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - IOCL Safety</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1565c0 0%, #ff6f00 100%);
+            color: white;
+            padding: 20px 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-icon {
+            font-size: 36px;
+        }
+
+        .header-text h1 {
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .header-text p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .btn-logout {
+            background: white;
+            color: #1565c0;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        /* Sidebar Navigation */
+        .layout {
+            display: flex;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            min-height: calc(100vh - 80px);
+            padding: 20px 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+        }
+
+        .nav-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            color: #666;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: #f5f7fa;
+            color: #1565c0;
+        }
+
+        .nav-item.active {
+            background: #e3f2fd;
+            color: #1565c0;
+            border-left-color: #1565c0;
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Dashboard Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            border-left: 5px solid #1565c0;
+        }
+
+        .stat-card:nth-child(2) {
+            border-left-color: #ff6f00;
+        }
+
+        .stat-card:nth-child(3) {
+            border-left-color: #4caf50;
+        }
+
+        .stat-card:nth-child(4) {
+            border-left-color: #f44336;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .stat-info h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1565c0;
+        }
+
+        .stat-icon {
+            font-size: 48px;
+            opacity: 0.2;
+        }
+
+        /* Panels */
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .panel-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1565c0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1565c0 0%, #42a5f5 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(21,101,192,0.3);
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f5f7fa;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #1565c0;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr:hover {
+            background: #f5f7fa;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #e8f5e9;
+            color: #4caf50;
+        }
+
+        .status-inactive {
+            background: #ffebee;
+            color: #f44336;
+        }
+
+        .status-maintenance {
+            background: #fff3e0;
+            color: #ff9800;
+        }
+
+        /* Action Buttons */
+        .btn-action {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-view {
+            background: #1565c0;
+            color: white;
+        }
+
+        .btn-edit {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-action:hover {
+            transform: scale(1.05);
+        }
+
+        /* Charts Container */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1565c0;
+            margin-bottom: 20px;
+        }
+
+        .chart-placeholder {
+            height: 250px;
+            background: linear-gradient(135deg, #e3f2fd 0%, #fff3e0 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 48px;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #1565c0;
+            box-shadow: 0 0 0 3px rgba(21,101,192,0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Activity Feed */
+        .activity-feed {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            padding: 15px;
+            border-left: 4px solid #1565c0;
+            background: #f5f7fa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .activity-item:nth-child(even) {
+            border-left-color: #ff6f00;
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .activity-user {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .activity-time {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .activity-description {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="header-left">
+                <div class="header-icon">⚙️</div>
+                <div class="header-text">
+                    <h1>Administrator Dashboard</h1>
+                    <p>Complete system control and monitoring</p>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="logout()">
+                <span>🚪</span>
+                <span>Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="layout">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar">
+            <div class="nav-item active" onclick="showSection('overview')">
+                <span class="nav-icon">📊</span>
+                <span>Overview</span>
+            </div>
+            <div class="nav-item" onclick="showSection('cameras')">
+                <span class="nav-icon">📹</span>
+                <span>Camera Management</span>
+            </div>
+            <div class="nav-item" onclick="showSection('users')">
+                <span class="nav-icon">👥</span>
+                <span>User Management</span>
+            </div>
+            <div class="nav-item" onclick="showSection('alerts')">
+                <span class="nav-icon">⚠️</span>
+                <span>Alert Configuration</span>
+            </div>
+            <div class="nav-item" onclick="showSection('reports')">
+                <span class="nav-icon">📈</span>
+                <span>Reports & Analytics</span>
+            </div>
+            <div class="nav-item" onclick="showSection('settings')">
+                <span class="nav-icon">⚙️</span>
+                <span>System Settings</span>
+            </div>
+            <div class="nav-item" onclick="showSection('activity')">
+                <span class="nav-icon">📝</span>
+                <span>Activity Log</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Overview Section -->
+            <div id="overview" class="content-section active">
+                <h2 style="font-size: 28px; color: #1565c0; margin-bottom: 25px;">System Overview</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Total Cameras</h3>
+                            <div class="stat-number">24</div>
+                        </div>
+                        <div class="stat-icon">📹</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Active Users</h3>
+                            <div class="stat-number" style="color: #ff6f00;">47</div>
+                        </div>
+                        <div class="stat-icon">👥</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Alerts Today</h3>
+                            <div class="stat-number" style="color: #4caf50;">18</div>
+                        </div>
+                        <div class="stat-icon">⚠️</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>System Uptime</h3>
+                            <div class="stat-number" style="color: #f44336; font-size: 24px;">99.8%</div>
+                        </div>
+                        <div class="stat-icon">⚡</div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <div class="chart-title">📊 PPE Compliance Trend</div>
+                        <div class="chart-placeholder">📈</div>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-title">⚠️ Alert Distribution</div>
+                        <div class="chart-placeholder">📊</div>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-title">👷 Personnel Activity</div>
+                        <div class="chart-placeholder">📉</div>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-title">🎥 Camera Status</div>
+                        <div class="chart-placeholder">🔵</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Camera Management Section -->
+            <div id="cameras" class="content-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>📹</span>
+                            <span>Camera Management</span>
+                        </div>
+                        <button class="btn-primary" onclick="alert('Add New Camera')">+ Add Camera</button>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Camera ID</th>
+                                <th>Location</th>
+                                <th>Zone</th>
+                                <th>Status</th>
+                                <th>Last Check</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cameraTable">
+                            <!-- Table rows loaded by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- User Management Section -->
+            <div id="users" class="content-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>👥</span>
+                            <span>User Management</span>
+                        </div>
+                        <button class="btn-primary" onclick="alert('Add New User')">+ Add User</button>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Name</th>
+                                <th>Role</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userTable">
+                            <!-- Table rows loaded by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Alert Configuration Section -->
+            <div id="alerts" class="content-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>⚠️</span>
+                            <span>Alert Configuration</span>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Alert Type</label>
+                            <select>
+                                <option>PPE Violation</option>
+                                <option>Gas Leak</option>
+                                <option>Fire Hazard</option>
+                                <option>Unauthorized Entry</option>
+                                <option>Equipment Malfunction</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Severity Level</label>
+                            <select>
+                                <option>High</option>
+                                <option>Medium</option>
+                                <option>Low</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Notification Method</label>
+                            <select>
+                                <option>Voice Alert</option>
+                                <option>SMS</option>
+                                <option>Email</option>
+                                <option>All Methods</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Response Time (seconds)</label>
+                            <input type="number" value="30">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label>Alert Message Template</label>
+                            <textarea placeholder="Enter alert message template..."></textarea>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <button class="btn-primary" style="width: 200px;">Save Configuration</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div id="reports" class="content-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>📈</span>
+                            <span>Reports & Analytics</span>
+                        </div>
+                        <button class="btn-primary" onclick="alert('Generate Report')">Generate Report</button>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Report Type</label>
+                            <select>
+                                <option>Safety Compliance</option>
+                                <option>Incident Summary</option>
+                                <option>PPE Violations</option>
+                                <option>System Performance</option>
+                                <option>Personnel Activity</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Time Period</label>
+                            <select>
+                                <option>Last 24 Hours</option>
+                                <option>Last 7 Days</option>
+                                <option>Last 30 Days</option>
+                                <option>Custom Range</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Start Date</label>
+                            <input type="date">
+                        </div>
+
+                        <div class="form-group">
+                            <label>End Date</label>
+                            <input type="date">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <button class="btn-primary" style="width: 200px;">Download Report (PDF)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settings" class="content-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>⚙️</span>
+                            <span>System Settings</span>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <h3 style="color: #1565c0; margin-bottom: 15px;">General Settings</h3>
+                        </div>
+
+                        <div class="form-group">
+                            <label>System Name</label>
+                            <input type="text" value="IOCL Safety Monitoring System">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Time Zone</label>
+                            <select>
+                                <option>IST (GMT+5:30)</option>
+                                <option>UTC</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Refresh Interval (seconds)</label>
+                            <input type="number" value="10">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Auto-Backup</label>
+                            <select>
+                                <option>Daily</option>
+                                <option>Weekly</option>
+                                <option>Monthly</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <button class="btn-primary" style="width: 200px;">Save Settings</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Log Section -->
+            <div id="activity" class="content-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>📝</span>
+                            <span>Activity Log</span>
+                        </div>
+                    </div>
+
+                    <div class="activity-feed" id="activityFeed">
+                        <!-- Activity items loaded by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        if (sessionStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = 'auth.html';
+        }
+
+        // Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove active from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Add active to clicked nav item
+            event.target.closest('.nav-item').classList.add('active');
+        }
+
+        // Load Camera Table
+        const cameras = [
+            { id: 'CAM001', location: 'Refinery Gate A', zone: 'A', status: 'active', lastCheck: '2 min ago' },
+            { id: 'CAM002', location: 'Storage Tank 1', zone: 'B', status: 'active', lastCheck: '5 min ago' },
+            { id: 'CAM003', location: 'Loading Bay', zone: 'C', status: 'maintenance', lastCheck: '1 hour ago' },
+            { id: 'CAM004', location: 'Pipeline Section', zone: 'D', status: 'active', lastCheck: '1 min ago' },
+            { id: 'CAM005', location: 'Admin Block', zone: 'D', status: 'active', lastCheck: '3 min ago' }
+        ];
+
+        function loadCameras() {
+            const table = document.getElementById('cameraTable');
+            table.innerHTML = '';
+            cameras.forEach(camera => {
+                const row = `
+                    <tr>
+                        <td>${camera.id}</td>
+                        <td>${camera.location}</td>
+                        <td>Zone ${camera.zone}</td>
+                        <td><span class="status-badge status-${camera.status}">${camera.status.toUpperCase()}</span></td>
+                        <td>${camera.lastCheck}</td>
+                        <td>
+                            <button class="btn-action btn-view">View</button>
+                            <button class="btn-action btn-edit">Edit</button>
+                            <button class="btn-action btn-delete">Delete</button>
+                        </td>
+                    </tr>
+                `;
+                table.innerHTML += row;
+            });
+        }
+
+        // Load User Table
+        const users = [
+            { id: 'USR001', name: 'Rajesh Kumar', role: 'Supervisor', email: 'rajesh.k@iocl.in', status: 'active' },
+            { id: 'USR002', name: 'Priya Sharma', role: 'Control Room', email: 'priya.s@iocl.in', status: 'active' },
+            { id: 'USR003', name: 'Amit Patel', role: 'Admin', email: 'amit.p@iocl.in', status: 'active' },
+            { id: 'USR004', name: 'Sunita Reddy', role: 'Supervisor', email: 'sunita.r@iocl.in', status: 'inactive' },
+            { id: 'USR005', name: 'Vikram Singh', role: 'Control Room', email: 'vikram.s@iocl.in', status: 'active' }
+        ];
+
+        function loadUsers() {
+            const table = document.getElementById('userTable');
+            table.innerHTML = '';
+            users.forEach(user => {
+                const row = `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td>${user.name}</td>
+                        <td>${user.role}</td>
+                        <td>${user.email}</td>
+                        <td><span class="status-badge status-${user.status}">${user.status.toUpperCase()}</span></td>
+                        <td>
+                            <button class="btn-action btn-view">View</button>
+                            <button class="btn-action btn-edit">Edit</button>
+                            <button class="btn-action btn-delete">Delete</button>
+                        </td>
+                    </tr>
+                `;
+                table.innerHTML += row;
+            });
+        }
+
+        // Load Activity Log
+        const activities = [
+            { user: 'Admin', action: 'Added new camera CAM024 to Zone C', time: '5 min ago' },
+            { user: 'Rajesh Kumar', action: 'Broadcasted emergency alert to Zone B', time: '15 min ago' },
+            { user: 'System', action: 'Auto-backup completed successfully', time: '1 hour ago' },
+            { user: 'Priya Sharma', action: 'Acknowledged high priority alert #1245', time: '2 hours ago' },
+            { user: 'Admin', action: 'Updated system settings', time: '3 hours ago' },
+            { user: 'Vikram Singh', action: 'Generated safety compliance report', time: '4 hours ago' }
+        ];
+
+        function loadActivity() {
+            const feed = document.getElementById('activityFeed');
+            feed.innerHTML = '';
+            activities.forEach(activity => {
+                const item = `
+                    <div class="activity-item">
+                        <div class="activity-header">
+                            <div class="activity-user">👤 ${activity.user}</div>
+                            <div class="activity-time">🕐 ${activity.time}</div>
+                        </div>
+                        <div class="activity-description">${activity.action}</div>
+                    </div>
+                `;
+                feed.innerHTML += item;
+            });
+        }
+
+        // Logout
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = 'landing.html';
+        }
+
+        // Initialize
+        window.onload = function() {
+            loadCameras();
+            loadUsers();
+            loadActivity();
+        };
+    </script>
+</body>
+</html>
